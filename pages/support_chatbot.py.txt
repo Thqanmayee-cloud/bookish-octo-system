@@ -3,93 +3,72 @@ import streamlit as st
 st.set_page_config(page_title="MiniStore Support Bot", page_icon="🤖", layout="centered")
 
 st.title("🤖 MiniStore Smart Support Desk")
-st.markdown("Welcome! I am **MiniBot**, your automation concierge. Type your questions below regarding products, payments, refunds, and delivery tracking.")
+st.markdown("I am **MiniBot**, your customer service assistant. Ask me anything about our products, deliveries, returns, or refunds.")
 
-# Link to go back home
+# Link back to the main shopping page
 st.page_link("app.py", label="← Back to Shopping Homepage", icon="🏠")
 st.markdown("---")
 
-# ---------------------------------------------------------
-# Initialize Local Chat History Logs
-# ---------------------------------------------------------
+# Initialize Chat Logs
 if "messages" not in st.session_state:
     st.session_state.messages = [
-        {"role": "assistant", "content": "Hello! I can help you with product questions, deliveries, returns, payments, or refunds. What can I help you find today?"}
+        {"role": "assistant", "content": "Hello! I can help you with product details, deliveries, returns, payments, or refunds. What's on your mind?"}
     ]
 
-# Render existing chat history lines
+# Render persistent messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# ---------------------------------------------------------
-# Intelligent Rule-Based Parsing Engine
-# ---------------------------------------------------------
+# Intelligent Matching Logic
 def generate_bot_response(user_input: str) -> str:
     text = user_input.lower().strip()
     
-    # 1. Product Questions / Inventory Check
-    if "product" in text or "item" in text or "catalog" in text or "what do you sell" in text:
+    # Keyword Mapping Rules
+    if "product" in text or "catalog" in text or "what do you sell" in text:
         return (
-            "We currently feature 6 premium essentials at MiniStore:\n"
-            "- **Minimalist Leather Watch** ($129.00)\n"
-            "- **Noise-Cancelling Headphones** ($249.99)\n"
-            "- **Ergonomic Ceramic Mug** ($35.00)\n"
-            "- **Merino Wool Knit Sweater** ($89.50)\n"
-            "- **Mechanical Wireless Keyboard** ($145.00)\n"
-            "- **Scented Soy Wax Candle Set** ($42.00)\n\n"
-            "Is there a specific item you want details on?"
+            "We have 6 items in stock:\n"
+            "- Minimalist Leather Watch ($129.00)\n"
+            "- Noise-Cancelling Headphones ($249.99)\n"
+            "- Ergonomic Ceramic Mug ($35.00)\n"
+            "- Merino Wool Knit Sweater ($89.50)\n"
+            "- Mechanical Wireless Keyboard ($145.00)\n"
+            "- Scented Soy Wax Candle Set ($42.00)"
         )
     elif "watch" in text:
-        return "The **Minimalist Leather Watch** features a genuine Italian leather strap and scratch-resistant sapphire crystal glass. It retails for $129.00."
+        return "The **Minimalist Leather Watch** ($129.00) features a genuine Italian leather strap and sapphire crystal glass."
     elif "headphone" in text or "audio" in text:
-        return "Our **Noise-Cancelling Headphones** feature hybrid ANC technology and a massive 40-hour battery runtime. They retail for $249.99."
+        return "Our **Noise-Cancelling Headphones** ($249.99) offer active noise cancellation and a 40-hour battery life."
     elif "keyboard" in text:
-        return "The **Mechanical Wireless Keyboard** has a 75% space-saving layout, linear mechanical switches, and a solid anodized aluminum top frame ($145.00)."
+        return "The **Mechanical Wireless Keyboard** ($145.00) features a space-saving 75% layout and hot-swappable linear switches."
     elif "mug" in text:
-        return "The **Ergonomic Ceramic Mug** ($35.00) is made from premium stoneware, custom-balanced to sit comfortably in hand, and is 100% dishwasher safe."
+        return "The **Ergonomic Ceramic Mug** ($35.00) is hand-thrown stoneware and dishwasher safe."
     elif "sweater" in text or "wool" in text:
-        return "The **Merino Wool Knit Sweater** ($89.50) is crafted from sustainably harvested wool designed for everyday temperature management."
+        return "Our **Merino Wool Knit Sweater** ($89.50) is crafted from premium, responsibly sourced merino wool."
     elif "candle" in text:
-        return "Our **Scented Soy Wax Candle Set** ($42.00) includes three distinct hand-poured travel containers capturing notes of sandalwood and fresh cedarwood."
-
-    # 2. Delivery Questions
-    elif "delivery" in text or "shipping" in text or "ship" in text or "transit" in text:
-        return "🚚 **Shipping Policy Summary:** We offer Standard Shipping (3-5 business days) and Express Shipping (1-2 business days). Orders over $75 qualify for free ground shipping automatically!"
-
-    # 3. Refund Questions
-    elif "refund" in text or "money back" in text or "reimburse" in text:
-        return "💰 **Refunds:** Approved refunds are processed directly back to your original source of payment within 5-7 business processing days after receiving the return inspection item."
-
-    # 4. Return Questions
+        return "The **Scented Soy Wax Candle Set** ($42.00) includes 3 hand-poured candles featuring sandalwood and cedarwood notes."
+    elif "delivery" in text or "shipping" in text or "ship" in text:
+        return "🚚 **Shipping Policy:** Standard shipping takes 3-5 business days. Express shipping takes 1-2 days. Orders over $75 ship free!"
+    elif "refund" in text or "money back" in text:
+        return "💰 **Refund Policy:** Once processed, your refund will post back to your original payment method within 5-7 business days."
     elif "return" in text or "exchange" in text:
-        return "🔄 **Returns:** We accommodate easy returns within 30 days of standard delivery arrival. Items must be completely unworn, undamaged, and kept in original retail packaging packaging labels."
-
-    # 5. Payment Methods
-    elif "payment" in text or "pay" in text or "card" in text or "checkout" in text:
-        return "💳 **Accepted Payments:** We fully accept major credit cards (Visa, Mastercard, AMEX), Apple Pay, Google Pay, and secure PayPal portals."
-
-    # 6. Order Status Tracking
-    elif "status" in text or "track" in text or "where is my order" in text:
-        return "📦 **Order Status:** You can view tracking updates by clicking the link inside your checkout verification email, or reply to this chat window with your 8-digit Order Confirmation ID number."
-
-    # Fallback option if user enters text that matches no constraints
+        return "🔄 **Returns:** We offer a 30-day window for returns. Items must be unworn and in their original packaging."
+    elif "payment" in text or "pay" in text:
+        return "💳 **Payments:** We accept Visa, Mastercard, AMEX, Apple Pay, Google Pay, and PayPal."
+    elif "status" in text or "track" in text:
+        return "📦 **Tracking:** Check your dispatch email for your tracking link, or provide your 8-digit order number here."
     else:
-        return "I'm sorry, I didn't quite capture that. Can you rephrase? I can answer questions specifically about **products**, **deliveries**, **refunds**, **returns**, **payments**, or **order tracking status**."
+        return "I'm not quite sure about that. I can help you with questions about **products**, **delivery**, **refunds**, **returns**, **payments**, or **order status**."
 
-# ---------------------------------------------------------
-# Dynamic Chat Input Execution Loop
-# ---------------------------------------------------------
-if prompt := st.chat_input("Ask MiniBot a customer service question..."):
-    # Display human speech text box
+# Chat Execution Input Box
+if prompt := st.chat_input("Ask a customer support question..."):
+    # Print user chat entry
     with st.chat_message("user"):
         st.markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
     
-    # Process the smart matching rule response pipeline
+    # Process and print response
     bot_reply = generate_bot_response(prompt)
-    
-    # Display response
     with st.chat_message("assistant"):
         st.markdown(bot_reply)
     st.session_state.messages.append({"role": "assistant", "content": bot_reply})
