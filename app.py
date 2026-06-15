@@ -66,27 +66,3 @@ with st.sidebar:
     st.subheader("Filter Inventory")
     categories = ["All Categories"] + list(set(p["category"] for p in products))
     selected_category = st.selectbox("Choose a category:", categories)
-    st.markdown("---")
-    
-    st.markdown("### Your Cart Summary")
-    if not st.session_state.cart:
-        st.info("Your shopping cart is empty.")
-    else:
-        total_cost = 0.0
-        for item_name, details in st.session_state.cart.items():
-            item_total = details["price"] * details["quantity"]
-            total_cost += item_total
-            st.write(f"**{item_name}** (x{details['quantity']}) — ${item_total:,.2f}")
-        st.markdown("---")
-        st.markdown(f"### Total Cost: :blue[${total_cost:,.2f}]")
-        if st.button("Clear Cart", use_container_width=True):
-            st.session_state.cart = {}
-            st.rerun()
-
-# 5. Homepage Core Layout
-st.title("🛍️ MiniStore")
-st.subheader("Curated Essentials for the Modern Lifestyle")
-st.markdown("Explore our catalog or use the button at the bottom to test out our automated Support Desk!")
-st.markdown("---")
-
-filtered_products = products if selected_category == "All Categories" else [p for p in products if p["category"] == selected
