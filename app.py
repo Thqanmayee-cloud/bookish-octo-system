@@ -1,68 +1,126 @@
 import streamlit as st
 
-# 1. Page Setup
-st.set_page_config(
-    page_title="MiniStore | Premium E-Commerce Demo",
-    page_icon="🛍️",
-    layout="wide",
-)
+st.set_page_config(page_title="MiniStore", page_icon="🛍️", layout="wide")
 
-# Custom CSS for the clean layout and card styling
-st.markdown(
-    """
-    <style>
-    .main { background-color: #f9fafb; }
-    h1, h2, h3 { color: #1f2937 !important; font-family: 'Inter', sans-serif; }
-    
-    .product-card {
-        background-color: #ffffff;
-        padding: 20px;
-        border-radius: 12px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
-        border: 1px solid #e5e7eb;
-        height: 100%;
-    }
-    .product-title { font-size: 1.15rem; font-weight: 600; color: #111827; }
-    .product-cat { font-size: 0.8rem; text-transform: uppercase; color: #9ca3af; margin-bottom: 8px; }
-    .product-price { font-size: 1.3rem; font-weight: 700; color: #2563eb; margin: 10px 0; }
-    .product-desc { font-size: 0.9rem; color: #4b5563; min-height: 55px; }
-    
-    .support-footer-box {
-        background-color: #eff6ff;
-        border: 1px solid #bfdbfe;
-        padding: 20px;
-        border-radius: 12px;
-        margin-top: 50px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-# 2. Shared Shopping Cart State
-if "cart" not in st.session_state:
-    st.session_state.cart = {}
-
-def add_to_cart(product_name, price):
-    if product_name in st.session_state.cart:
-        st.session_state.cart[product_name]["quantity"] += 1
-    else:
-        st.session_state.cart[product_name] = {"price": price, "quantity": 1}
-
-# 3. Product Dataset
+# -----------------------------
+# PRODUCTS
+# -----------------------------
 products = [
-    {"id": 1, "name": "Minimalist Leather Watch", "category": "Apparel & Accessories", "price": 129.00, "desc": "Classic analog timepiece featuring a genuine Italian leather band."},
-    {"id": 2, "name": "Noise-Cancelling Headphones", "category": "Electronics", "price": 249.99, "desc": "Hybrid active noise cancellation with 40-hour battery life."},
-    {"id": 3, "name": "Ergonomic Ceramic Mug", "category": "Home & Living", "price": 35.00, "desc": "Hand-thrown stoneware mug designed to fit comfortably in your hands."},
-    {"id": 4, "name": "Merino Wool Knit Sweater", "category": "Apparel & Accessories", "price": 89.50, "desc": "Ultra-soft premium responsibly sourced merino wool regular fit sweater."},
-    {"id": 5, "name": "Mechanical Wireless Keyboard", "category": "Electronics", "price": 145.00, "desc": "Compact 75% layout with hot-swappable linear mechanical switches."},
-    {"id": 6, "name": "Scented Soy Wax Candle Set", "category": "Home & Living", "price": 42.00, "desc": "Three premium hand-poured candles with sandalwood and cedar notes."},
+    {"name": "Wireless Headphones", "price": 79.99, "desc": "Noise cancelling audio", "cat": "Electronics"},
+    {"name": "Smart Watch", "price": 129.99, "desc": "Fitness tracking device", "cat": "Electronics"},
+    {"name": "Cotton T-Shirt", "price": 19.99, "desc": "Soft comfortable wear", "cat": "Fashion"},
+    {"name": "Leather Backpack", "price": 89.99, "desc": "Stylish travel bag", "cat": "Fashion"},
+    {"name": "Coffee Maker", "price": 59.99, "desc": "Fresh coffee at home", "cat": "Home"},
+    {"name": "LED Desk Lamp", "price": 34.99, "desc": "Adjustable brightness", "cat": "Home"},
 ]
 
-# 4. Sidebar filters and cart summary
-with st.sidebar:
-    st.title("🛒 MiniStore Desk")
-    st.subheader("Filter Inventory")
-    categories = ["All Categories"] + list(set(p["category"] for p in products))
-    selected_category = st.selectbox("Choose a category:", categories)
+# -----------------------------
+# SESSION STATE
+# -----------------------------
+if "cart" not in st.session_state:
+    st.session_state.cart = []
+
+if "page" not in st.session_state:
+    st.session_state.page = "home"
+
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
+# -----------------------------
+# SIMPLE NAVIGATION
+# -----------------------------
+st.sidebar.title("🛍️ MiniStore Menu")
+
+page = st.sidebar.radio("Go to", ["Home", "Support Chatbot"])
+st.session_state.page = page
+
+st.sidebar.markdown("---")
+
+# -----------------------------
+# CART
+# -----------------------------
+st.sidebar.subheader("🛒 Cart")
+st.sidebar.write("Items:", len(st.session_state.cart))
+st.sidebar.write("Total:", round(sum(i["price"] for i in st.session_state.cart), 2))
+
+if st.sidebar.button("Clear Cart"):
+    st.session_state.cart = []
+    st.rerun()
+
+# -----------------------------
+# HOME PAGE
+# -----------------------------
+if st.session_state.page == "Home":
+
+    st.title("🛍️ MiniStore")
+    st.write("Simple E-Commerce Demo App")
+
+    st.markdown("---")
+    st.subheader("⭐ Featured Products")
+
+    cols = st.columns(3)
+
+    for i, p in enumerate(products):
+        with cols[i % 3]:
+            st.markdown(f"### {p['name']}")
+            st.write(p["desc"])
+            st.write("Category:", p["cat"])
+            st.write(f"💰 ${p['price']}")
+
+            if st.button("Add to Cart", key=f"cart_{i}"):
+                st.session_state.cart.append(p)
+                st.success("Added to cart!")
+                st.rerun()
+
+# -----------------------------
+# CHATBOT PAGE
+# -----------------------------
+else:
+
+    st.title("💬 Support Chatbot")
+    st.write("Ask anything about products, delivery, refunds, returns, payments")
+
+    product_names = [p["name"].lower() for p in products]
+
+    def bot_reply(msg):
+        msg = msg.lower()
+
+        for name in product_names:
+            if name in msg:
+                return "Yes 👍 that product is available in MiniStore."
+
+        if "delivery" in msg or "shipping" in msg:
+            return "Delivery takes 3–5 business days."
+
+        if "refund" in msg:
+            return "Refunds are processed in 5–7 days."
+
+        if "return" in msg:
+            return "Returns allowed within 7 days."
+
+        if "payment" in msg:
+            return "We accept UPI, cards, and COD."
+
+        if "order" in msg:
+            return "Please share your order ID."
+
+        return "Ask about products, delivery, refunds, returns, payments."
+
+    # chat history
+    for chat in st.session_state.chat_history:
+        with st.chat_message("user"):
+            st.write(chat["user"])
+        with st.chat_message("assistant"):
+            st.write(chat["bot"])
+
+    user = st.chat_input("Type your question...")
+
+    if user:
+        reply = bot_reply(user)
+
+        st.session_state.chat_history.append({
+            "user": user,
+            "bot": reply
+        })
+
+        st.rerun()
